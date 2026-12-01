@@ -68,7 +68,7 @@ describe('POST /orders', () => {
       .post('/order', orderToAdd);
 
     //Assert
-    expect(orderAddResult.status).toBe(999);
+    expect(orderAddResult.status).toBe(400);
   });
 
   // ️️️✅ Best Practice: Check invalid input
