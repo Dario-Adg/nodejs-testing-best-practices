@@ -13,3 +13,4 @@ start()
   .catch((error) => {
     console.log('App occured during startup', error);
   });
+// conditional CI test
