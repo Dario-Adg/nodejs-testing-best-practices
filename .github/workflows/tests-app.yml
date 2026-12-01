@@ -1,0 +1,35 @@
+name: Tests app (full)
+
+# Full pipeline on master, split by test suite: runs only when its folder (or shared config) changes.
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - 'example-application/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'jest.config.js'
+      - 'tsconfig.json'
+      - '.github/workflows/tests-app.yml'
+  pull_request:
+    branches: [master]
+    paths: *paths
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      - run: npm i
+      - run: npm test -- --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=recipes/nestjs
