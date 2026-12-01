@@ -2,6 +2,6 @@
 //in env vars
 
 module.exports = {
-    JWTSecret: 'secret'
-}
+  JWTSecret: 'secret',
+};
 process.env.JWT_SECRET = 'secret';

@@ -88,7 +88,7 @@ describe('/api', () => {
 
       //Act
       const getResponse = await axiosAPIClient.get(
-        `/order/${nonExistingOrderId}`
+        `/order/${nonExistingOrderId}`,
       );
 
       //Assert
@@ -109,7 +109,7 @@ describe('/api', () => {
       //Act
       const receivedAPIResponse = await axiosAPIClient.post(
         '/order',
-        orderToAdd
+        orderToAdd,
       );
 
       //Assert
@@ -137,7 +137,7 @@ describe('/api', () => {
 
       //Assert
       const { data, status } = await axiosAPIClient.get(
-        `/order/${addedOrderId}`
+        `/order/${addedOrderId}`,
       );
 
       expect({
@@ -202,12 +202,12 @@ describe('/api', () => {
 
     // ️️️✅ Best Practice: Check monitoring metrics
     it.skip(
-      'When a new valid order was added, then order-added metric was fired'
+      'When a new valid order was added, then order-added metric was fired',
     );
 
     // ️️️✅ Best Practice: Simulate external failures
     it.skip(
-      'When the user service is down, then order is still added successfully'
+      'When the user service is down, then order is still added successfully',
     );
 
     it('When the user does not exist, return 404 response', async () => {

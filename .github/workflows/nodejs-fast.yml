@@ -1,0 +1,26 @@
+name: Node.js CI (fast)
+
+# Fast feedback on work branches: formatting + the quick nestjs suite, no DB-backed app tests.
+# One job on purpose: steps stop at the first failure, no extra runner to set up.
+on:
+  push:
+    branches-ignore: [master]
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      - run: npm i
+      - run: npx prettier --check .
+      - run: npm run test:nestjs

@@ -20,7 +20,7 @@ module.exports = async () => {
       ['sh', '-c', 'until pg_isready ; do sleep 1; done'],
       {
         cwd: path.join(__dirname),
-      }
+      },
     );
 
     // ️️️✅ Best Practice: Use npm script for data seeding and migrations

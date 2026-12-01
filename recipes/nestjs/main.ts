@@ -1,6 +1,6 @@
-import { INestApplication, ValidationPipe } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app/app.module";
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app/app.module';
 
 let app: INestApplication;
 
@@ -15,4 +15,4 @@ export const initializeWebServer = async () => {
 
 export const stopWebServer = async () => {
   return await app.close();
-};// conditional CI test
+}; // conditional CI test

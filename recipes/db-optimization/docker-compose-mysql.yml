@@ -15,4 +15,3 @@ services:
     tmpfs: /var/lib/mysql
     volumes:
       - ./mysql-init-scripts:/docker-entrypoint-initdb.d
-      

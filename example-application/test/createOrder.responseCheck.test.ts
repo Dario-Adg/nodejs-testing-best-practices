@@ -88,7 +88,6 @@ describe('POST /orders', () => {
     expect(orderAddResult.status).toBe(401);
   });
 
-
   test('When ordered by a premium user, Then 10% discount is applied', async () => {
     //Arrange
     // ️️️✅ Best Practice: Use a dynamic factory to craft big payloads and still clarify which specific details

@@ -9,7 +9,9 @@ const {
 const { getShortUnique } = require('./test-helper');
 
 // ❌ Anti-Pattern: Test data is a global variable instead of being scoped inside tests
-let axiosAPIClient, existingOrderId = 0, existingOrder;
+let axiosAPIClient,
+  existingOrderId = 0,
+  existingOrder;
 
 beforeAll(async () => {
   // ️️️✅ Best Practice: Place the backend under test within the same process
@@ -63,7 +65,7 @@ describe('/api', () => {
       //Act
       const receivedAPIResponse = await axiosAPIClient.post(
         '/order',
-        orderToAdd
+        orderToAdd,
       );
       existingOrderId = receivedAPIResponse.data.id;
 
@@ -79,7 +81,7 @@ describe('/api', () => {
       //Act
       // ❌ Anti-Pattern: This test relies on previous tests records and will fail when get executed alone
       const receivedResponse = await axiosAPIClient.get(
-        `/order/${existingOrderId}`
+        `/order/${existingOrderId}`,
       );
 
       //Assert
@@ -94,7 +96,7 @@ describe('/api', () => {
       //Act
       // ❌ Anti-Pattern: This test relies on previous tests records and will fail when get executed alone
       const receivedResponse = await axiosAPIClient.delete(
-        `/order/${existingOrderId}`
+        `/order/${existingOrderId}`,
       );
 
       //Assert
@@ -102,9 +104,7 @@ describe('/api', () => {
     });
   });
 
-  test('When updating an already dispatched order, then should get get conflict 409', () => {
-
-  });
+  test('When updating an already dispatched order, then should get get conflict 409', () => {});
 
   describe('Get /order', () => {
     test('When calling get all, Then it returns 10 records', async () => {
@@ -121,20 +121,20 @@ describe('/api', () => {
     // ❌ Anti-Pattern: Avoid assuming that only known records exist as other tests run in parallel
     // and might add more records to the table
     test.todo(
-      'When adding 2 orders, then get two orders when querying for all'
+      'When adding 2 orders, then get two orders when querying for all',
     );
 
     // 🤔 Questionable-Pattern: Counting records in the DB. This means the test assuming it owns the
     // DB during the runtime
-    test('When querying for all orders, then get all of them back', async() => {
+    test('When querying for all orders, then get all of them back', async () => {
       //Arrange
       const orderToAdd = {
         userId: 1,
         productId: 2,
         externalIdentifier: `some-external-id-2`,
       };
-      await axiosAPIClient.post('/order',orderToAdd);
-      await axiosAPIClient.post('/order',orderToAdd);
+      await axiosAPIClient.post('/order', orderToAdd);
+      await axiosAPIClient.post('/order', orderToAdd);
 
       //Act
       const receivedResponse = await axiosAPIClient.get();
