@@ -11,7 +11,36 @@ on:
     branches: [master]
 
 jobs:
+  # Decides which test jobs are worth running, from the files changed by the push/PR.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.filter.outputs.tests }}
+      nestjs: ${{ steps.filter.outputs.nestjs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared: &shared
+              - 'package.json'
+              - 'package-lock.json'
+              - '.nvmrc'
+              - 'jest.config.js'
+              - 'tsconfig.json'
+              - '.github/workflows/**'
+            tests:
+              - *shared
+              - 'example-application/**'
+              - 'recipes/**'
+            nestjs:
+              - *shared
+              - 'recipes/nestjs/**'
+
   build:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true' || needs.changes.outputs.nestjs == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -33,7 +62,8 @@ jobs:
 
   # Each job runs on a fresh runner: it gets node_modules back from the cache saved by `build`.
   test:
-    needs: build
+    needs: [changes, build]
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +78,8 @@ jobs:
       - run: npm test
 
   test-nestjs:
-    needs: build
+    needs: [changes, build]
+    if: needs.changes.outputs.nestjs == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
