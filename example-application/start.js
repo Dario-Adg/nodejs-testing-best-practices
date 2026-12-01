@@ -13,4 +13,4 @@ start()
   .catch((error) => {
     console.log('App occured during startup', error);
   });
-// path filter test: app+both
+// path filter test: app+both2

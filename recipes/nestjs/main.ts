@@ -15,4 +15,4 @@ export const initializeWebServer = async () => {
 
 export const stopWebServer = async () => {
   return await app.close();
-}; // path filter test: nestjs
+}; // path filter test: nestjs+both
