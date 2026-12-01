@@ -61,22 +61,7 @@ jobs:
       - run: npm i
 
   # Each job runs on a fresh runner: it gets node_modules back from the cache saved by `build`.
-  test:
-    needs: [changes, build]
-    if: needs.changes.outputs.tests == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-      - uses: actions/cache/restore@v4
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          fail-on-cache-miss: true
-      - run: npm test
-
+  # Fail-fast chain, fastest suite first: build -> test-nestjs (~15s) -> test (~35s).
   test-nestjs:
     needs: [changes, build]
     if: needs.changes.outputs.nestjs == 'true'
@@ -92,3 +77,21 @@ jobs:
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           fail-on-cache-miss: true
       - run: npm run test:nestjs
+
+  test:
+    needs: [changes, build, test-nestjs]
+    # Runs when test-nestjs passed OR was skipped (no nestjs change), never after a failure.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.tests == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          fail-on-cache-miss: true
+      # nestjs test already ran in test-nestjs: don't run it twice.
+      - run: npm test -- --testPathIgnorePatterns=/node_modules/ --testPathIgnorePatterns=recipes/nestjs
